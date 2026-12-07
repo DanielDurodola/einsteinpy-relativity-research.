@@ -1,0 +1,38 @@
+name: Schwarzschild Geodesic Experiment
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'my-research/schwarzschild-precession/**'
+      - '.github/workflows/schwarzschild-experiment.yml'
+
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install einsteinpy numpy pandas matplotlib
+
+      - name: Run simulation
+        working-directory: my-research/schwarzschild-precession
+        run: python schwarzschild_precession.py
+
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: schwarzschild-simulation-results
+          path: |
+            my-research/schwarzschild-precession/schwarzschild_trajectory.csv
+            my-research/schwarzschild-precession/schwarzschild_orbit.png
